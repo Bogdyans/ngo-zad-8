@@ -23,9 +23,9 @@ def get_model(cfg):
                           prediction_size = cfg.n_predict, num_layers = cfg.num_layers)
    
 
-general_seq, validation_seq, test_seq, mean, std = read_data('Wthr17-08-24_22-07-06.csv', 
-                                                   'Wthr12-12-17_15-08-23.csv', 
-                                                   'Wthr23-01-01_25-09-26.csv', cfg)
+general_seq, validation_seq, test_seq, mean, std = read_data('deseasonalized_weather17.csv',
+                                                   'deseasonalized_weather12.csv',
+                                                   'deseasonalized_weather23.csv', cfg)
 # Создадим генератор последовательностей заданной длины
 sg = SeqGen(cfg.input_len, cfg.n_predict)
 

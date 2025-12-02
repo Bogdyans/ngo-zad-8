@@ -513,3 +513,95 @@ def create_deseasonalized_csv(input_filename, output_filename, A, B, C):
   
   
 В целом хорошо.
+```
+Другой вариант устранения сезонности – использование разности между соседними 
+значениями данных.  
+b. Приведите данные по температуре к разностям. Проанализируйте поведение 
+разностей! Что произошло с нестационарностями. Приведите соответствующую 
+численную характеристику. 
+Сделайте прогноз разностей температур на 24-72 часа вперед. Опишите результат! 
+Удобнее всего в датасете хранить и разность, и температуру.  
+Как от разностей перейти к прогнозу температуры? Начальное значение должно 
+быть среди признаков в датасете! 
+Что стало с итоговой ошибкой?
+```
+
+Сделаем отдельный датасет со столбцом разности температур.
+```python
+def add_temp_diff(input_csv, output_csv):
+    df = pd.read_csv(input_csv)
+
+    # Считаем разницу с предыдущим значением
+    df['TempDiff'] = df['T'].diff()
+
+    # 0 in first row
+    df['TempDiff'] = df['TempDiff'].fillna(0)
+
+    # Сохраняем, если указано
+
+    df.to_csv(output_csv, index=False)
+
+    return df
+```
+И выведем на график разницу темепратур от времени
+```
+def plot_temperature_on_time(csv_filename):
+    df = pd.read_csv(csv_filename)
+
+    df['Date'] = pd.to_datetime(df['Time'], unit='s')  # Предполагаем, что Time в секундах с 1970-01-01
+
+    plt.figure(figsize=(12, 6))
+    plt.plot(df['Date'], df['TempDiff'], label='Изменение Температуры (T)', color='blue')
+    plt.xlabel('Дата и время')
+    plt.ylabel('Разница Температура (°C)')
+    plt.title('График Изменения температуры от времени')
+    plt.xticks(rotation=45)
+    plt.grid(True)
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
+```
+![img_21.png](img_21.png)
+
+Ужас. Нестационнарность осталось в каком то смысле, только теперь это похоже на шум.  
+Честно, не знаю, что с этим делать даже.
+Поэтому проведу исследование на десезонных прогнозах  
+Что было до этого:
+```
+Train 500 epoches
+ Epoch	 Train_loss	Val_loss
+    1 	 0.91653	0.91998
+    ...
+    87 	 0.44953	0.63127
+
+ SmartLSTMModel num features = 10
+Optimizer Adam, lr = 0.002
+best epoch 82 loss 0.62898
+Sample mean error = 6.023
+
+Basic prediction MSE:[3.32070322 4.42918975 4.98948714]
+Best RNN prediction MSE:[3.04876023 3.72016364 4.1307674 ]
+Error Improvement:[0.27194299 0.70902611 0.85871974]
+```
+Что тепреь:
+```
+    Train 500 epoches
+ Epoch	 Train_loss	Val_loss
+    1 	 0.95577	0.98795
+    ...
+    62 	 0.50563	0.67768
+
+ SmartLSTMModel num features = 10
+Optimizer Adam, lr = 0.002
+best epoch 57 loss 0.67388
+Sample mean error = 3.073
+
+Basic prediction MSE:[3.32118414 4.42536055 4.98035483]
+Best RNN prediction MSE:[2.84336583 3.78294218 4.2533615 ]
+Error Improvement:[0.47781831 0.64241838 0.72699334]
+
+```
+
+![img_22.png](img_22.png)
+В целом не сказать, что стало сильно лучше, оДнако Еррор импрувмент на 1 дне неплохо вырос, но  потом упал.
+По графику неплохо до 3 дня

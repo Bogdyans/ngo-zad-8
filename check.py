@@ -85,8 +85,8 @@ def create_deseasonalized_csv(input_filename, output_filename, A, B, C):
     print(f"Новый CSV сохранён как {output_filename}")
 
 
-A, B, C = ABC('data/csv/Wthr17-08-24_22-07-06.csv')
+A, B, C = ABC('data/csv/Wthr23-01-01_25-09-26.csv')
 # plot(A, B, C, 'data/csv/Wthr17-08-24_22-07-06.csv')
-# create_deseasonalized_csv('data/csv/Wthr17-08-24_22-07-06.csv', 'data/csv/deseasonalized_weather17.csv', A, B, C)
+create_deseasonalized_csv('data/csv/Wthr23-01-01_25-09-26.csv', 'data/csv/deseasonalized_weather23.csv', A, B, C)
 #plot_temperature_on_time('data/csv/Wthr17-08-24_22-07-06.csv')
-plot_temperature_on_time('data/csv/deseasonalized_weather17.csv')
+plot_temperature_on_time('data/csv/deseasonalized_weather23.csv')
